@@ -40,7 +40,38 @@ import (
 // default. They are built in code, but checkApp validates them at New so an
 // edit to a route they step through cannot leave a default app unservable.
 func defaultApps() []toolreg.Tool {
-	return []toolreg.Tool{askAgentApp(), reviewTurnApp(), runCommandApp(), updateFilesApp()}
+	return []toolreg.Tool{askAgentApp(), exploreAgentApp(), reviewTurnApp(), runCommandApp(), updateFilesApp()}
+}
+
+// exploreAgentApp delegates independent work in a fork of the caller's current
+// copy. Unlike ask_agent, it does not wait for the caller's workspace lane.
+// The existing runner, budgets and session result delivery own the lifecycle.
+func exploreAgentApp() toolreg.Tool {
+	return toolreg.Tool{
+		Name: "explore_agent",
+		Description: "Ask a saved AgentBus agent to independently investigate a problem, compare approaches, or try a change in a separate copy of your workspace as it is now. " +
+			"Use this when work can run independently while you continue; call ask_agent instead when a collaborator should edit your shared copy. " +
+			"Available in Copy and Sandbox workspaces. Changes in the exploration are recorded but never applied to your folder or merged into your copy; read the explorer's reply and recorded turn diffs to decide what to incorporate. " +
+			"Several explorations may run concurrently subject to the runner's existing capacity. The reply names the turn, session and workspace. The final result comes back as a later turn when the exploration finishes, including its delegated work. Do not poll or wait for it.",
+		Inputs: map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"agent":  map[string]any{"type": "string", "description": "The saved agent to ask (its id, from GET /api/v0/agents)."},
+				"prompt": map[string]any{"type": "string", "description": "The independent objective. Ask for findings, experiments or a proposed implementation, with useful evidence in the reply."},
+			},
+			"required":             []any{"agent", "prompt"},
+			"additionalProperties": false,
+		},
+		Where: toolreg.WhereControl,
+		Run: toolreg.Run{Kind: toolreg.RunApp, App: &toolreg.App{
+			Steps: []toolreg.Step{
+				{StepID: "workspace", OperationID: "createWorkspace", RequestBody: map[string]any{"from": map[string]any{}, "sandbox": true}, Outputs: map[string]string{"workspace": "$response.body#/workspace"}},
+				{StepID: "session", OperationID: "createSession", RequestBody: map[string]any{"workspace": "$steps.workspace.outputs.workspace"}, Outputs: map[string]string{"session": "$response.body#/session"}},
+				{StepID: "start", OperationID: "startTurn", RequestBody: map[string]any{"session": "$steps.session.outputs.session", "agent": "$inputs.agent", "prompt": "$inputs.prompt"}, Outputs: map[string]string{"turn": "$response.body#/turn"}},
+			},
+			Outputs: map[string]string{"turn": "$steps.start.outputs.turn", "session": "$steps.session.outputs.session", "workspace": "$steps.workspace.outputs.workspace"},
+		}},
+	}
 }
 
 // runCommandApp is run_command: hand a long shell command to AgentBus, so the

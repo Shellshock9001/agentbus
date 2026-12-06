@@ -131,14 +131,14 @@ func TestMCPToolListFollowsTheToken(t *testing.T) {
 	e := mcpEnv(t)
 	// A turn token sees the apps.
 	turn := toolNames(t, e, mcpWriteTok)
-	for _, app := range []string{"ask_agent", "review_turn"} {
+	for _, app := range []string{"ask_agent", "explore_agent", "review_turn"} {
 		if !slices.Contains(turn, app) {
 			t.Errorf("turn token: %s missing from %v", app, turn)
 		}
 	}
 	// The main token sees no app.
 	main := toolNames(t, e, token)
-	for _, app := range []string{"ask_agent", "review_turn"} {
+	for _, app := range []string{"ask_agent", "explore_agent", "review_turn"} {
 		if slices.Contains(main, app) {
 			t.Errorf("main token lists the app %s; apps are for agents only: %v", app, main)
 		}

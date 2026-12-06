@@ -1365,3 +1365,85 @@ func TestDeliveryPastACapIsRefusedOnTheRecord(t *testing.T) {
 		t.Fatalf("the refusal on the record: %q, want the cost cap and the parent's turn as the work", why)
 	}
 }
+
+// Exploration uses the actual workspace checkpoint and its own lane, not the
+// coordinator's live folder. Two explorers start before the parent ends,
+// cannot affect each other's files, and deliver their results when done.
+func TestExploreAgentRunsIndependently(t *testing.T) {
+	perm := filepath.Join(t.TempDir(), settings.PolicyFile)
+	if err := os.WriteFile(perm, []byte("allow = [\"explore_agent\"]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e, dir := askEnvWith(t, perm)
+	repo := gitRepo(t)
+	root := e.firstTurn(t, repo, "claude", "root", true)
+	tok := tokenOf(t, dir, "root")
+	parent := pwdOf(t, dir, "root")
+	if err := os.WriteFile(filepath.Join(parent, "app.txt"), []byte("at dispatch\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	call := func(id int, prompt string) (string, string) {
+		return callAskAgent(t, e, tok, fmt.Sprintf(`{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"explore_agent","arguments":{"agent":"claude","prompt":%q}}}`, id, prompt))
+	}
+	a, sa := call(1, "explore-a")
+	if again, ss := call(1, "explore-a"); again != a || ss != sa {
+		t.Fatalf("retry made another exploration: %s %s", again, ss)
+	}
+	b, sb := call(2, "explore-b")
+	// Both are held open by the fake harness. A shared workspace would block
+	// here until the parent ended, causing the test to fail.
+	pa, pb := pwdOf(t, dir, "explore-a"), pwdOf(t, dir, "explore-b")
+	if pa == parent || pb == parent || pa == pb {
+		t.Fatalf("shared working folders: %q %q %q", parent, pa, pb)
+	}
+	for _, path := range []string{pa, pb} {
+		if got, err := os.ReadFile(filepath.Join(path, "app.txt")); err != nil || string(got) != "at dispatch\n" {
+			t.Fatalf("fork did not start from current snapshot: %q %v", got, err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(pa, "app.txt"), []byte("experiment\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{parent, pb} {
+		if got, err := os.ReadFile(filepath.Join(path, "app.txt")); err != nil || string(got) != "at dispatch\n" {
+			t.Fatalf("exploration leaked: %q %v", got, err)
+		}
+	}
+	if got, err := os.ReadFile(filepath.Join(repo, "app.txt")); err != nil || string(got) != "one\n" {
+		t.Fatalf("original folder changed: %q %v", got, err)
+	}
+	if a == b || sa == sb {
+		t.Fatal("exploration identities were reused")
+	}
+	if got := onWatches(t, e, token, root.Session); !slices.Equal(got, []string{sa, sb}) {
+		t.Fatalf("result watches: %v", got)
+	}
+	release(dir, "explore-a")
+	release(dir, "explore-b")
+	release(dir, "root")
+	delivered := map[string]bool{}
+	for _, tn := range deliverUntil(t, e, root.Session, 2) {
+		delivered[tn.Origin.Turn] = true
+	}
+	if !delivered[a] || !delivered[b] {
+		t.Fatalf("exploration results not delivered: %v", delivered)
+	}
+}
+
+func TestExploreAgentRequiresCopy(t *testing.T) {
+	perm := filepath.Join(t.TempDir(), settings.PolicyFile)
+	if err := os.WriteFile(perm, []byte("allow = [\"explore_agent\"]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e, dir := askEnvWith(t, perm)
+	root := e.firstTurn(t, gitRepo(t), "claude", "root", false)
+	tok := tokenOf(t, dir, "root")
+	code, out := as(t, e, tok, "POST", "/api/v0/mcp", `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"explore_agent","arguments":{"agent":"claude","prompt":"explore"}}}`)
+	if code != 200 || !strings.Contains(out, fromNotCopy) {
+		t.Fatalf("direct exploration: %d %s", code, out)
+	}
+	if got := onWatches(t, e, token, root.Session); len(got) != 0 {
+		t.Fatalf("refused exploration created watches: %v", got)
+	}
+	release(dir, "root")
+}

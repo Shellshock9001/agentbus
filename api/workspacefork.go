@@ -24,7 +24,7 @@ import (
 // WorkspaceFromRequest is the from of POST /api/v0/workspaces.
 type WorkspaceFromRequest struct {
 	Workspace  string `json:"workspace,omitempty" doc:"The workspace whose copy the new one is made from (ws_ and 16 hex digits). It must work in a copy (sandbox true) and not be closed. Required with checkpoint; without checkpoint, absent or your own turn's workspace."`
-	Checkpoint string `json:"checkpoint,omitempty" doc:"The checkpoint of that copy the new copy starts from: base (the copy as it was first made), or a turn of that workspace that changed files. 1 to 128 characters of A-Z, a-z, 0-9 and . _ -. Absent, for an agent's turn token only: AgentBus records your own turn's copy as it is now, inside this call, and the new copy starts from that (the call waits for your turn's runner, up to 30 seconds). Your workspace working in its folder as it is (sandbox false) has no copy to record: the new workspace then works in the same folders as they are."`
+	Checkpoint string `json:"checkpoint,omitempty" doc:"The checkpoint of that copy the new copy starts from: base (the copy as it was first made), or a turn of that workspace that changed files. 1 to 128 characters of A-Z, a-z, 0-9 and . _ -. Absent, for an agent's turn token only: AgentBus records your own turn's copy as it is now, inside this call, and the new copy starts from that (the call waits for your turn's runner, up to 30 seconds). Your workspace working in its folder as it is (sandbox false) has no copy to record: the new workspace then works in the same folders as they are when sandbox is omitted. Explicit sandbox true requires a copy and refuses Direct."`
 }
 
 // checkpointShape is a checkpoint's name as a copy keeps it: base or a turn
@@ -116,6 +116,11 @@ func (a *API) createForkWorkspace(w http.ResponseWriter, r *http.Request, body W
 	if body.Mode != "" {
 		parts = append(parts, "mode", body.Mode)
 	}
+	// An explicit sandbox:true requires a copy; omitting it retains the
+	// direct-folder behavior of run_command. These requests differ.
+	if body.Sandbox != nil {
+		parts = append(parts, "sandbox", "true")
+	}
 	hash := requestHash(withMaker(parts, maker)...)
 	id := queue.NewID("ws_")
 	a.idempotentCreate(w, event.WorkspaceCreated, "$.workspace", body.IdempotencyKey, hash, fromConflict, id,
@@ -128,7 +133,7 @@ func (a *API) createForkWorkspace(w http.ResponseWriter, r *http.Request, body W
 			case !found:
 				writeError(w, http.StatusNotFound, fromNoWorkspace)
 				return event.Event{}, false
-			case !ws.Sandbox && !now:
+			case !ws.Sandbox && (!now || body.Sandbox != nil):
 				writeError(w, http.StatusBadRequest, fromNotCopy)
 				return event.Event{}, false
 			case ws.Closed != nil:

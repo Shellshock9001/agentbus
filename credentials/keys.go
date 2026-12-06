@@ -250,6 +250,9 @@ type ProviderKey struct {
 
 // Credential is the provider's key set in Settings.
 func (k ProviderKey) Credential(Need) (Cred, error) {
+	if k.Key == "" {
+		return Cred{}, nil // a provider explicitly declared without a key
+	}
 	if k.Kept == nil {
 		return Cred{}, &Missing{Why: "set your " + k.Label + " in Settings (Keys)"}
 	}

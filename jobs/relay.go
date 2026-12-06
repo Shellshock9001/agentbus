@@ -208,10 +208,12 @@ func credentialHeader(cred credentials.Cred) func(http.Header) {
 		h.Del("X-Api-Key")
 		h.Del("X-Goog-Api-Key")
 		h.Del("Authorization")
-		if cred.Header == "" {
-			h.Set("Authorization", "Bearer "+cred.Token)
-		} else {
-			h.Set(cred.Header, cred.Token)
+		if cred.Token != "" {
+			if cred.Header == "" {
+				h.Set("Authorization", "Bearer "+cred.Token)
+			} else {
+				h.Set(cred.Header, cred.Token)
+			}
 		}
 		for k, v := range cred.Headers {
 			h.Set(k, v)

@@ -192,3 +192,15 @@ func TestProviderKey(t *testing.T) {
 		t.Fatalf("set: %+v %v", c, err)
 	}
 }
+
+// A local provider intentionally requires no upstream credential; missing
+// settings for keyed providers must still be refused.
+func TestProviderWithoutKey(t *testing.T) {
+	k := ProviderKey{}
+	if got, err := k.Credential(Need{Access: "ollama"}); err != nil || got.Token != "" || got.Header != "" {
+		t.Fatalf("keyless provider: %+v %v", got, err)
+	}
+	if why := k.Ready(Need{Access: "ollama"}); why != "" {
+		t.Fatal(why)
+	}
+}

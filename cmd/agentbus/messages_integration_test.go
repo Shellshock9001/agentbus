@@ -258,9 +258,10 @@ func TestHarnessesListsFoundVersionsAndSignIn(t *testing.T) {
 	}
 	// opencode runs on an OpenRouter key or a provider's (xai): its own
 	// sign-in is listed, disabled.
-	if oc.Name != "opencode" || oc.Disabled || oc.Found || oc.SignedIn != nil || len(oc.Access) != 3 ||
+	if oc.Name != "opencode" || oc.Disabled || oc.Found || oc.SignedIn != nil || len(oc.Access) != 4 ||
 		oc.Access[0].Kind != "subscription" || !oc.Access[0].Disabled || oc.Access[1].Kind != "openrouter" || oc.Access[1].Disabled ||
-		oc.Access[2].Kind != "xai" || oc.Access[2].Disabled {
+		oc.Access[2].Kind != "xai" || oc.Access[2].Disabled ||
+		oc.Access[3].Kind != "ollama" || oc.Access[3].Disabled {
 		t.Errorf("opencode: %+v", oc)
 	}
 	if len(cl.Access) != 3 || cl.Access[0].Kind != "subscription" || cl.Access[1].Kind != "openrouter" ||

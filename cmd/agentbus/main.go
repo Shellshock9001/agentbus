@@ -503,6 +503,9 @@ type service struct {
 
 // start opens the store, makes the token if needed, and serves.
 func start(c config) (*service, error) {
+	if err := c.configureProviderEndpoints(); err != nil {
+		return nil, err
+	}
 	c.listen = withPort(c.listen)
 	loopback, err := checkListen(c.listen)
 	if err != nil {
@@ -1609,6 +1612,29 @@ func modelSources(c config, subs *credentials.Subscriptions) *api.ModelSources {
 
 // relayProvider is the relay's name for the provider named name.
 func relayProvider(name string) string { return "p-" + name }
+
+// configureProviderEndpoints reads deployment-owned provider endpoints before
+// the listener starts. No request or agent can choose an upstream address.
+func (c *config) configureProviderEndpoints() error {
+	for _, p := range harness.Providers {
+		if p.EndpointEnv == "" || c.providers[p.Name] != nil {
+			continue
+		}
+		raw := c.getenvOr()(p.EndpointEnv)
+		if raw == "" {
+			continue
+		}
+		u, err := url.Parse(raw)
+		if err != nil || u == nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Path != "" && u.Path != "/" {
+			return fmt.Errorf("%s must be an HTTP or HTTPS origin without credentials, path, query or fragment", p.EndpointEnv)
+		}
+		if c.providers == nil {
+			c.providers = make(map[string]*url.URL)
+		}
+		c.providers[p.Name] = u
+	}
+	return nil
+}
 
 // providerURL is where a provider's calls go: c.providers's entry for it, or
 // the provider's own API.

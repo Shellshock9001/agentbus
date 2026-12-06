@@ -84,7 +84,7 @@ func runWire(getenv func(string) string, environ func() []string, lookPath func(
 			env, pre = h.WireOpenRouter(harness.OpenRouterWire{Base: baseURL + openRouterPrefix,
 				KeyEnv: acc.KeyEnv, Key: getenv(acc.KeyEnv), Model: acc.Model})
 		default:
-			return engine.Launch{}, engine.Refused(http.StatusBadRequest, "access must be subscription, openrouter, api or a provider (xai)")
+			return engine.Launch{}, engine.Refused(http.StatusBadRequest, "access must be subscription, openrouter, api or a provider (xai, ollama)")
 		}
 		bin, err := "", error(nil)
 		if p := h.Info().Program; p != "" {

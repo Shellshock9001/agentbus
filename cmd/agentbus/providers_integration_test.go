@@ -65,17 +65,33 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 		key             string // set in Settings; "" sets none
 		token           string // what the provider gets in Authorization
 		refused         string // the turn is refused with this, before it starts
+		live            bool   // explicitly requested local-provider smoke test
 	}{
 		{provider: "xai", model: "grok-4.7", key: xaiKey, token: "Bearer " + xaiKey},
+		{provider: "ollama", model: "qwen3.5:4b", token: ""},
 		{provider: "xai", model: "grok-4.7", refused: "set your xAI API key in Settings"},
+	}
+	if os.Getenv("AGENTBUS_TEST_OLLAMA_URL") != "" {
+		cases = append(cases, struct {
+			provider, model     string
+			key, token, refused string
+			live                bool
+		}{provider: "ollama", model: "qwen3.5:4b", live: true})
 	}
 	for _, tc := range cases {
 		name := tc.provider
+		if tc.live {
+			name += "/live"
+		}
 		if tc.refused != "" {
 			name += "/no-key"
 		}
 		t.Run(name, func(t *testing.T) {
 			vendor := newChatVendor(t)
+			upstream := mustURL(vendor.URL)
+			if tc.live {
+				upstream = mustURL(os.Getenv("AGENTBUS_TEST_OLLAMA_URL"))
+			}
 			home := t.TempDir()
 			self, err := os.Executable()
 			if err != nil {
@@ -84,7 +100,7 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 			t.Setenv("AGENTBUS_FAKE_AGENT", "1")
 			t.Setenv("OPENCODE_CONFIG_CONTENT", "")
 			svc, err := start(config{listen: "127.0.0.1:0", home: home, upstream: mustURL("http://127.0.0.1:1"),
-				chatgpt: mustURL("http://127.0.0.1:1"), providers: map[string]*url.URL{tc.provider: mustURL(vendor.URL)}, logf: t.Logf,
+				chatgpt: mustURL("http://127.0.0.1:1"), providers: map[string]*url.URL{tc.provider: upstream}, logf: t.Logf,
 				lookPath: func(string) (string, error) { return self, nil }, noReplay: true,
 				heartbeat: 100 * time.Millisecond, turnWait: time.Hour})
 			if err != nil {
@@ -156,10 +172,20 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 			if resp.StatusCode != http.StatusOK {
 				t.Fatalf("the model call: %d %s", resp.StatusCode, reply)
 			}
+			if tc.live {
+				var response struct {
+					Model   string
+					Choices []struct{ Message struct{ Content string } }
+				}
+				if err := json.Unmarshal(reply, &response); err != nil || response.Model != tc.model || len(response.Choices) != 1 || response.Choices[0].Message.Content == "" {
+					t.Fatalf("live model did not reply: %s", reply)
+				}
+				t.Logf("live model %s returned %d answer bytes", response.Model, len(response.Choices[0].Message.Content))
+			}
 			os.WriteFile(release, nil, 0o600)
 			waitClosed(t, svc.store, session)
 
-			if got := vendor.seen(); len(got) != 1 || got[0] != "POST /v1/chat/completions "+tc.token {
+			if got := vendor.seen(); !tc.live && (len(got) != 1 || got[0] != "POST /v1/chat/completions "+tc.token) {
 				t.Fatalf("the provider saw %v", got)
 			}
 			// Recorded, with the provider's own charge: 37756000 ticks.
@@ -173,7 +199,7 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 				}
 				json.Unmarshal(r.Data, &e)
 				if e.Kind == "model.responded" && e.Session == session {
-					if e.CostUSD == nil || *e.CostUSD != 0.0037756 || e.CostComplete == nil || !*e.CostComplete {
+					if tc.provider == "xai" && (e.CostUSD == nil || *e.CostUSD != 0.0037756 || e.CostComplete == nil || !*e.CostComplete) {
 						t.Errorf("model.responded: %s", r.Data)
 					}
 					priced++
@@ -184,16 +210,16 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 			}
 			// No key in the reply, the agent's environment, the record or a
 			// file under the home but its own.
-			if strings.Contains(string(reply), tc.key) {
+			if tc.key != "" && strings.Contains(string(reply), tc.key) {
 				t.Fatalf("the reply holds the key: %s", reply)
 			}
 			for name, v := range env {
-				if strings.Contains(v, tc.key) {
+				if tc.key != "" && strings.Contains(v, tc.key) {
 					t.Fatalf("the agent's %s holds the key", name)
 				}
 			}
 			for _, r := range recs {
-				if strings.Contains(string(r.Data), tc.key) {
+				if tc.key != "" && strings.Contains(string(r.Data), tc.key) {
 					t.Fatalf("the record holds the key: %s", r.Data)
 				}
 			}
@@ -202,7 +228,7 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 				if err != nil || d.IsDir() || strings.HasSuffix(p, tc.provider+".key.json") {
 					return nil
 				}
-				if b, _ := os.ReadFile(p); strings.Contains(string(b), tc.key) {
+				if b, _ := os.ReadFile(p); tc.key != "" && strings.Contains(string(b), tc.key) {
 					t.Fatalf("%s holds the key", p)
 				}
 				return nil

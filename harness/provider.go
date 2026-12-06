@@ -21,7 +21,11 @@ type Provider struct {
 	Label string
 	// URL is its API base, above /v1.
 	URL string
-	// Key names the key set in Settings that its calls carry.
+	// EndpointEnv optionally lets the control operator choose the API base.
+	// It is not a setting exposed to agents or their users.
+	EndpointEnv string
+	// Key names the key set in Settings that its calls carry. Empty for a
+	// provider on control that requires no credential.
 	Key string
 	// KeyLabel is the key's name for the person, such as "xAI API key".
 	KeyLabel string
@@ -39,6 +43,8 @@ type Provider struct {
 var Providers = []Provider{
 	{Name: "xai", Label: "xAI key", URL: "https://api.x.ai", Key: "xai", KeyLabel: "xAI API key",
 		Models: []string{"grok-4.7", "grok-4.6", "grok-4.5"}},
+	{Name: "ollama", Label: "Local Ollama", URL: "http://127.0.0.1:11434", EndpointEnv: "AGENTBUS_OLLAMA_URL",
+		Models: []string{"qwen3.5:4b"}},
 }
 
 // ProviderOf is the provider an access kind names.

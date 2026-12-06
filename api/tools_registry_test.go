@@ -115,17 +115,16 @@ func TestPersistedFolderToolNotServed(t *testing.T) {
 	if _, ok := e.api.servedByName("read_file"); ok {
 		t.Error("a persisted read_file tool is still served after rebuild")
 	}
-	if got := len(listToolSummaries(t, e)); got != 5 {
-		t.Errorf("%d served tools, want 5 (the persisted folder tool must not show)", got)
+	if got := len(listToolSummaries(t, e)); got != 6 {
+		t.Errorf("%d served tools, want 6 (the persisted folder tool must not show)", got)
 	}
 }
 
 func TestDefaultRemovedAndReaddedBehavesTheSame(t *testing.T) {
 	e := mcpEnv(t)
-	// The built-in tools are the five apps, ask_agent, explore_agent, review_turn,
-	// run_command and update_files.
-	if got := len(listToolSummaries(t, e)); got != 5 {
-		t.Fatalf("%d built-in tools, want 5", got)
+	// The built-in tools are agent discovery and the five apps.
+	if got := len(listToolSummaries(t, e)); got != 6 {
+		t.Fatalf("%d built-in tools, want 6", got)
 	}
 	before := toolEntry(t, e, mcpWriteTok, "ask_agent")
 	if before == nil {
@@ -378,5 +377,23 @@ func TestUpdateFilesNeverSaysGit(t *testing.T) {
 		if strings.Contains(strings.ToLower(text), "git") {
 			t.Errorf("update_files' %s says git:\n%s", name, text)
 		}
+	}
+}
+
+// Discovery is the existing API route, not a separate agent registry.
+func TestAgentDiscoveryUsesExistingRoute(t *testing.T) {
+	e := mcpEnv(t)
+	entry := toolEntry(t, e, mcpWriteTok, "list_agents")
+	if entry == nil || entry["annotations"].(map[string]any)["readOnlyHint"] != true {
+		t.Fatalf("discovery tool: %v", entry)
+	}
+	def := getToolDef(t, e, "list_agents")
+	if def.Run.Kind != toolreg.RunAPI || def.Run.Method != "GET" || def.Run.Path != "/api/v0/agents" {
+		t.Fatalf("discovery route: %+v", def.Run)
+	}
+	isErr, body := callText(t, e, mcpWriteTok, "list_agents", `{}`)
+	var out AgentList
+	if isErr || json.Unmarshal([]byte(body), &out) != nil || out.Agents == nil {
+		t.Fatalf("discovery response: %v %s", isErr, body)
 	}
 }

@@ -125,8 +125,8 @@ func TestMCPInitialize(t *testing.T) {
 
 // B15 (his call, 2026-11-19): apps are for agents only. A turn token sees the
 // apps (ask_agent, review_turn); the MAIN token does not — it reaches the API
-// directly. The read-tool copies are gone (read via agentbus-api), so none of
-// those is listed, nor continue_session.
+// directly. Agent discovery is a native read tool; execution-record reads
+// remain on agentbus-api.
 func TestMCPToolListFollowsTheToken(t *testing.T) {
 	e := mcpEnv(t)
 	// A turn token sees the apps.
@@ -143,7 +143,7 @@ func TestMCPToolListFollowsTheToken(t *testing.T) {
 			t.Errorf("main token lists the app %s; apps are for agents only: %v", app, main)
 		}
 	}
-	for _, gone := range []string{"continue_session", "list_agents", "list_turns", "get_turn",
+	for _, gone := range []string{"continue_session", "list_turns", "get_turn",
 		"turn_diff", "turn_changes", "turn_calls", "turn_tools", "turn_context", "search_history", "session_context"} {
 		if slices.Contains(turn, gone) {
 			t.Errorf("%s is listed as a tool: it is an API route, not a tool now", gone)
@@ -214,13 +214,12 @@ func TestMCPToolListFollowsAgentAPI(t *testing.T) {
 	}
 }
 
-// The read-tool copies retired in 0.6 (B12): reading the record is done through
-// agentbus-api, not tools. A tools/call for one of them is "no such tool"; the
-// tool list names only the apps.
+// Reading the execution record remains on agentbus-api, not tools. A
+// tools/call for one of those routes is "no such tool".
 func TestReadToolsAreNotTools(t *testing.T) {
 	e := mcpEnv(t)
 	for _, name := range []string{"list_turns", "get_turn", "turn_diff", "turn_changes", "turn_calls",
-		"turn_tools", "turn_context", "search_history", "session_context", "list_agents"} {
+		"turn_tools", "turn_context", "search_history", "session_context"} {
 		call := `{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"` + name + `","arguments":{}}}`
 		code, v := rpc(t, e, mcpWriteTok, call)
 		if code != 200 || dig(v, "error", "code") != float64(rpcInvalidParams) {

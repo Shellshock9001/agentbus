@@ -56,7 +56,7 @@ func exploreAgentApp() toolreg.Tool {
 		Inputs: map[string]any{
 			"type": "object",
 			"properties": map[string]any{
-				"agent":  map[string]any{"type": "string", "description": "The saved agent to ask (its id, from GET /api/v0/agents)."},
+				"agent":  map[string]any{"type": "string", "description": "The saved agent to ask (its id, from list_agents)."},
 				"prompt": map[string]any{"type": "string", "description": "The independent objective. Ask for findings, experiments or a proposed implementation, with useful evidence in the reply."},
 			},
 			"required":             []any{"agent", "prompt"},
@@ -143,7 +143,7 @@ func reviewTurnApp() toolreg.Tool {
 			"type": "object",
 			"properties": map[string]any{
 				"turn":  map[string]any{"type": "string", "description": "Optional. One turn to review (its id). Omit to review your workspace's whole unapplied set."},
-				"agent": map[string]any{"type": "string", "description": "The saved agent to review it (from GET /api/v0/agents)."},
+				"agent": map[string]any{"type": "string", "description": "The saved agent to review it (its id, from list_agents)."},
 			},
 			"required":             []any{"agent"},
 			"additionalProperties": false,
@@ -208,7 +208,7 @@ const reviewDirect = "AgentBus keeps no record of its changes and gives you no d
 func askAgentApp() toolreg.Tool {
 	return toolreg.Tool{
 		Name: "ask_agent",
-		Description: "Ask a saved AgentBus agent (from GET /api/v0/agents, any vendor) to do work. " +
+		Description: "Ask a saved AgentBus agent (from list_agents, any vendor) to do work. " +
 			"It starts a new session on that agent, in your workspace's copy of your folder (the same copy your turn runs in). " +
 			"The reply names the new turn and session at once. Its result comes back to your session as a later turn, once, when the asked work is done: if the agent asks for a review or runs a command, you hear its last turn after it has read those, not each step. Do not wait or poll for it. " +
 			"report every sends you each of its turns instead; report none sends nothing, and you read its session through agentbus-api. " +
@@ -217,7 +217,7 @@ func askAgentApp() toolreg.Tool {
 		Inputs: map[string]any{
 			"type": "object",
 			"properties": map[string]any{
-				"agent":  map[string]any{"type": "string", "description": "The saved agent to ask (its id, from GET /api/v0/agents)."},
+				"agent":  map[string]any{"type": "string", "description": "The saved agent to ask (its id, from list_agents)."},
 				"prompt": map[string]any{"type": "string", "description": "What to ask it to do."},
 				"report": map[string]any{"type": "string", "enum": []any{"done", "every", "none"},
 					"description": "Optional. When you hear back: done (the default), once when its work is done; every, after each of its turns; none, never."},

@@ -656,10 +656,10 @@ var routes = slices.Concat([]route{
 		doc: "The saved agents, in the order they were made. A turn names one by id in agent.\n\n" +
 			"A new data folder starts with none, under agentbus up as under agentbus server: add them from what GET /api/v0/harnesses reports. " +
 			"A data folder that already had agents keeps them.",
-		replies:   []reply{ok(200, AgentList{}, "The agents."), badRequest},
-		at:        atNothing,
-		wrappable: true,
-		serve:     plain((*API).listSaved)},
+		replies: []reply{ok(200, AgentList{}, "The agents."), badRequest},
+		at:      atNothing,
+		tools:   []tool{{name: "list_agents", doc: "List saved AgentBus agents with their IDs, names, harnesses and models. Use the IDs to choose a collaborator for ask_agent, explore_agent or review_turn. This reads existing configurations; it does not start work or return API keys."}},
+		serve:   plain((*API).listSaved)},
 	{method: "POST", path: "/api/v0/agents", op: "createAgent", action: run.ActAdmin,
 		tag:     "Agents",
 		summary: "Save an agent",

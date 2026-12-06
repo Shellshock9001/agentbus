@@ -103,9 +103,9 @@ func TestCodexToolServer(t *testing.T) {
 	}
 }
 
-// Which harnesses take the tool server: claude and codex, not agy yet.
+// Which harnesses take the tool server: claude, codex and opencode, not agy yet.
 func TestToolServerHarnesses(t *testing.T) {
-	for name, want := range map[string]bool{"claude": true, "codex": true, "agy": false} {
+	for name, want := range map[string]bool{"claude": true, "codex": true, "opencode": true, "agy": false} {
 		h, ok := Get(name)
 		if !ok || h.Info().ToolServer != want {
 			t.Errorf("%s: ToolServer %v, want %v", name, ok && h.Info().ToolServer, want)

@@ -1,7 +1,6 @@
 package harness
 
 import (
-	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -59,23 +58,13 @@ func TestSandboxKeepsTheVendorsChecks(t *testing.T) {
 
 	t.Run("opencode", func(t *testing.T) {
 		for _, copyTurn := range []bool{false, true} {
-			b, err := json.Marshal(opencodePermission(noEdit(copyTurn)))
-			if err != nil {
-				t.Fatal(err)
-			}
-			var m map[string]any
-			if err := json.Unmarshal(b, &m); err != nil {
-				t.Fatal(err)
-			}
+			rules := opencodePermission(noEdit(copyTurn))
+			want := []opencodeRule{{"shell", "*", "deny"}, {"shell", "git status *", "allow"}, {"edit", "*", "deny"}, {"subagent", "*", "deny"}}
 			if copyTurn {
-				if string(b) != `{"*":"allow","task":"deny"}` {
-					t.Errorf("a Copy turn's map %s, want every action allowed but its own subagents", b)
-				}
-				continue
+				want = []opencodeRule{{"*", "*", "allow"}, {"subagent", "*", "deny"}}
 			}
-			bash, _ := m["bash"].(map[string]any)
-			if _, all := m["*"]; all || m["edit"] != "deny" || bash["*"] != "deny" || bash["git status *"] != "allow" {
-				t.Errorf("a Sandbox turn's map %s, want edits denied and only git status allowed", b)
+			if !slices.Equal(rules, want) {
+				t.Errorf("rules %+v want %+v", rules, want)
 			}
 		}
 	})

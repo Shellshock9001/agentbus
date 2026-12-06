@@ -471,7 +471,7 @@ run.ended resume_id="sid-1"
 replay_base claude
 === claude access unknown
 --- turn t_1 harness="claude" access="local" model=""
-refused 400 access must be subscription, openrouter, api or a provider (xai)
+refused 400 access must be subscription, openrouter, api or a provider (xai, ollama)
 === claude api key, not relayed
 --- turn t_1 harness="claude" access="api" model=""
 refused 400 an agent on an API key runs only where control adds its key; run it on agentbus up or a runner
@@ -1546,7 +1546,7 @@ context.added instructions=1303 mcp_instructions=455
 run.ended resume_id="tid-1"
 === codex access unknown
 --- turn t_1 harness="codex" access="local" model=""
-refused 400 access must be subscription, openrouter, api or a provider (xai)
+refused 400 access must be subscription, openrouter, api or a provider (xai, ollama)
 === codex api key, not relayed
 --- turn t_1 harness="codex" access="api" model=""
 refused 400 an agent on an API key runs only where control adds its key; run it on agentbus up or a runner
@@ -3326,12 +3326,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 --- turn t_2 harness="" access="" model=""
@@ -3349,12 +3350,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="resume" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000001LaunchFake0001"
 log run.hint session=s1 turn=t_2 left_out=opencode_no_instruction_flag
 === opencode copy
@@ -3374,7 +3376,7 @@ env "CLAUDE_CODE_TMPDIR=/tmp"
 env "GOCACHE=<data>/.isolation/ws_1/cache/go-build"
 env "HOME=<home>"
 env "HOMEBREW_CACHE=<data>/.isolation/ws_1/cache/Homebrew"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"*\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PIP_CACHE_DIR=<data>/.isolation/ws_1/cache/pip"
@@ -3384,6 +3386,7 @@ env "XDG_CACHE_HOME=<data>/.isolation/ws_1/cache"
 env "npm_config_cache=<data>/.isolation/ws_1/cache/npm"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode openrouter replay
@@ -3400,12 +3403,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 --- turn t_2 harness="" access="" model=""
@@ -3421,12 +3425,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="replay" replay_from="t_1" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000001LaunchFake0001"
 replay_base opencode
 log run.hint session=s1 turn=t_2 left_out=opencode_no_instruction_flag
@@ -3448,12 +3453,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL="
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=abs_test-standin"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 --- turn t_2 harness="" access="" model=""
@@ -3471,12 +3477,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL="
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=abs_test-standin"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="resume" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000001LaunchFake0001"
 log run.hint session=s1 turn=t_2 left_out=opencode_no_instruction_flag
 === opencode allow list, own instructions
@@ -3493,12 +3500,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode edit none
@@ -3515,12 +3523,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode subagents on
@@ -3537,12 +3546,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode forbid
@@ -3559,12 +3569,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode sandbox, allow list
@@ -3584,7 +3595,7 @@ env "CLAUDE_CODE_TMPDIR=/tmp"
 env "GOCACHE=<data>/.isolation/ws_1/cache/go-build"
 env "HOME=<home>"
 env "HOMEBREW_CACHE=<data>/.isolation/ws_1/cache/Homebrew"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"deny\",\"agentbus-api *\":\"allow\",\"git commit *\":\"allow\",\"go test *\":\"allow\"},\"edit\":\"deny\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"shell\",\"resource\":\"go test *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"git commit *\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PIP_CACHE_DIR=<data>/.isolation/ws_1/cache/pip"
@@ -3613,7 +3624,7 @@ env "CLAUDE_CODE_TMPDIR=/tmp"
 env "GOCACHE=<data>/.isolation/ws_1/cache/go-build"
 env "HOME=<home>"
 env "HOMEBREW_CACHE=<data>/.isolation/ws_1/cache/Homebrew"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"deny\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PIP_CACHE_DIR=<data>/.isolation/ws_1/cache/pip"
@@ -3623,6 +3634,7 @@ env "XDG_CACHE_HOME=<data>/.isolation/ws_1/cache"
 env "npm_config_cache=<data>/.isolation/ws_1/cache/npm"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode sandbox, forbid
@@ -3644,12 +3656,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === opencode missing
@@ -3670,12 +3683,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"deny\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 log run.edit session=s1 turn=t_1 left_out=data_folder_inside
@@ -3693,12 +3707,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<homes>/s1"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 --- turn t_2 harness="" access="" model=""
@@ -3716,12 +3731,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<homes>/s1"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="resume" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000001LaunchFake0001"
 log run.hint session=s1 turn=t_2 left_out=opencode_no_instruction_flag
 === opencode folder with AGENTS.md
@@ -3738,12 +3754,13 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_1/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="" replay_from="" model="z-ai/glm-5.3-flash" context=""
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000000LaunchFake0000"
 log run.hint session=s1 turn=t_1 left_out=opencode_no_instruction_flag
 === switch claude to opencode, resume
@@ -3790,11 +3807,12 @@ env "AGENTBUS_LAUNCH_DIR=<launch>"
 env "AGENTBUS_TOKEN=<token>
 env "AGENTBUS_URL=http://127.0.0.1:8787"
 env "HOME=<home>"
-env "OPENCODE_CONFIG_CONTENT={\"agent\":{\"agentbus\":{\"mode\":\"primary\",\"permission\":{\"bash\":{\"*\":\"allow\",\"agentbus-api *\":\"allow\"},\"edit\":\"allow\",\"task\":\"deny\"}},\"title\":{\"disable\":true}},\"autoupdate\":false,\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"provider\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"npm\":\"@ai-sdk/openai-compatible\",\"options\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\"}"
+env "OPENCODE_CONFIG_CONTENT={\"agents\":{\"agentbus\":{\"mode\":\"primary\",\"permissions\":[{\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"shell\",\"resource\":\"agentbus-api *\",\"effect\":\"allow\"},{\"action\":\"edit\",\"resource\":\"*\",\"effect\":\"allow\"},{\"action\":\"subagent\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"title\":{\"disabled\":true}},\"mcp\":{\"servers\":{\"agentbus\":{\"codemode\":false,\"headers\":{\"Authorization\":\"Bearer {env:AGENTBUS_TOKEN}\"},\"oauth\":false,\"protocol\":\"legacy\",\"type\":\"remote\",\"url\":\"http://127.0.0.1:8787/api/v0/mcp\"}}},\"model\":\"agentbus_openrouter/z-ai/glm-5.3-flash\",\"providers\":{\"agentbus_openrouter\":{\"models\":{\"z-ai/glm-5.3-flash\":{}},\"name\":\"OpenRouter\",\"package\":\"aisdk:@ai-sdk/openai-compatible\",\"settings\":{\"apiKey\":\"{env:OPENROUTER_API_KEY}\",\"baseURL\":\"http://127.0.0.1:8787/s/s1/t/t_2/openrouter/v1\"}}},\"share\":\"disabled\",\"update\":\"disable\"}"
 env "OPENROUTER_API_KEY=test-key"
 env "PATH=<data>/bin:/usr/bin:/bin"
 env "PWD=<folder>"
 cwd <folder>
 turn.started agent="opencode" continuity="transcript" replay_from="" model="z-ai/glm-5.3-flash" context="[AgentBus: this conversation started before you joined it. Earlier turns ran on other agents. Below is each message the person sent and the final reply the agent gave, oldest first. Tool calls are left out. Any files those agents changed are in your current folder.]\n\n--- Turn 1, the person to Claude Code ---\none\n\n--- Turn 1, Claude Code replied ---\n(no reply: the turn ended without one)\n\n[AgentBus: end of the earlier turns. The person's new message to you follows.]\n\n"
+context.added mcp_instructions=455
 run.ended resume_id="ses_000000000001LaunchFake0001"
 log run.hint session=s1 turn=t_2 left_out=opencode_no_instruction_flag

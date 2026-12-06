@@ -29,9 +29,12 @@ func offSwitches(t *testing.T, h Harness, turn Turn) []string {
 	case "opencode":
 		env, _ := h.WireOpenRouter(OpenRouterWire{Base: "http://b/openrouter", KeyEnv: "K_KEY", Model: "m"})
 		cfg := runConfig(t, TurnEnv(h, turn, env))
-		perm := cfg["agent"].(map[string]any)[opencodeAgent].(map[string]any)["permission"].(map[string]any)
-		if v, ok := perm["task"]; ok {
-			out = append(out, "task="+v.(string))
+		rules := cfg["agents"].(map[string]any)[opencodeAgent].(map[string]any)["permissions"].([]any)
+		for _, item := range rules {
+			rule := item.(map[string]any)
+			if rule["action"] == "subagent" {
+				out = append(out, "subagent="+rule["effect"].(string))
+			}
 		}
 	}
 	return out
@@ -46,7 +49,7 @@ func TestAlwaysOffEveryMode(t *testing.T) {
 	want := map[string][]string{
 		"claude":   {"Task", "Agent", "Workflow"},
 		"codex":    {"apps", "plugins", "agents.enabled=false", "multi_agent", "multi_agent_v2"},
-		"opencode": {"task=deny"},
+		"opencode": {"subagent=deny"},
 	}
 	modes := map[string]Turn{
 		"direct":  {},

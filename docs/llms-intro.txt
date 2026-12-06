@@ -29,7 +29,7 @@ and `failed.error` says why).
 
 ## Calling the API from a turn
 
-A claude or codex turn may have the apps as tools of its own (when `[agent_api] tools = true`),
+A Claude Code, Codex or OpenCode turn may have the apps as native tools (when `[agent_api] tools = true`),
 from the MCP server `agentbus` at `POST /api/v0/mcp`: `ask_agent`, `explore_agent`, `review_turn`, `run_command`, and any other app. Each does what
 its route below does, with your turn's token. Reading the record (turns, diffs, sessions, saved
 agents), applying and stopping a turn are the API's own routes, reached with

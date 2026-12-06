@@ -37,20 +37,20 @@ func TestOpencodeWireOpenRouter(t *testing.T) {
 		t.Error("the key is in the child's config")
 	}
 	cfg := runConfig(t, env)
-	p := cfg["provider"].(map[string]any)[opencodeProvider].(map[string]any)
-	opts := p["options"].(map[string]any)
-	if p["npm"] != "@ai-sdk/openai-compatible" || opts["baseURL"] != "http://127.0.0.1:7/s/s1/t/t_1/openrouter/v1" ||
+	p := cfg["providers"].(map[string]any)[opencodeProvider].(map[string]any)
+	opts := p["settings"].(map[string]any)
+	if p["package"] != "aisdk:@ai-sdk/openai-compatible" || opts["baseURL"] != "http://127.0.0.1:7/s/s1/t/t_1/openrouter/v1" ||
 		opts["apiKey"] != "{env:OPENROUTER_API_KEY}" {
 		t.Errorf("provider %v", p)
 	}
 	if _, ok := p["models"].(map[string]any)["z-ai/glm-5.3-flash"]; !ok || cfg["model"] != "agentbus_openrouter/z-ai/glm-5.3-flash" {
 		t.Errorf("model %v, models %v", cfg["model"], p["models"])
 	}
-	if title := cfg["agent"].(map[string]any)["title"].(map[string]any); title["disable"] != true {
+	if title := cfg["agents"].(map[string]any)["title"].(map[string]any); title["disabled"] != true {
 		t.Errorf("title agent %v", title)
 	}
-	if cfg["share"] != "disabled" || cfg["autoupdate"] != false {
-		t.Errorf("share %v autoupdate %v", cfg["share"], cfg["autoupdate"])
+	if cfg["share"] != "disabled" || cfg["update"] != "disable" {
+		t.Errorf("share %v autoupdate %v", cfg["share"], cfg["update"])
 	}
 }
 
@@ -69,12 +69,12 @@ func TestOpencodeWireProvider(t *testing.T) {
 			KeyEnv: "AGENTBUS_PROVIDER_KEY", Key: "abs_stand-in", StandIn: true, Model: p.Models[0], Provider: p.Name, Label: p.Label})
 		cfg := runConfig(t, env)
 		id := "agentbus_" + p.Name
-		pr, ok := cfg["provider"].(map[string]any)[id].(map[string]any)
+		pr, ok := cfg["providers"].(map[string]any)[id].(map[string]any)
 		if !ok {
-			t.Fatalf("%s: provider %v", p.Name, cfg["provider"])
+			t.Fatalf("%s: provider %v", p.Name, cfg["providers"])
 		}
-		opts := pr["options"].(map[string]any)
-		if pr["npm"] != "@ai-sdk/openai-compatible" || pr["name"] != p.Label ||
+		opts := pr["settings"].(map[string]any)
+		if pr["package"] != "aisdk:@ai-sdk/openai-compatible" || pr["name"] != p.Label ||
 			opts["baseURL"] != "http://127.0.0.1:7/s/s1/t/t_1/p/"+p.Name+"/v1" || opts["apiKey"] != "{env:AGENTBUS_PROVIDER_KEY}" {
 			t.Errorf("%s: provider %v", p.Name, pr)
 		}
@@ -104,51 +104,52 @@ func TestOpencodeTurnEnv(t *testing.T) {
 	if len(set) != 1 || !strings.HasPrefix(set[0], opencodeConfigEnv+"=") {
 		t.Fatalf("set %q", set)
 	}
-	raw := strings.TrimPrefix(set[0], opencodeConfigEnv+"=")
 	cfg := runConfig(t, set)
-	if cfg["model"] != "agentbus_openrouter/m" || cfg["agent"].(map[string]any)["title"] == nil {
-		t.Errorf("the wire's config was not kept: %s", raw)
+	if cfg["model"] != "agentbus_openrouter/m" || cfg["agents"].(map[string]any)["title"] == nil {
+		t.Errorf("the wire's config was not kept: %v", cfg)
 	}
-	ag := cfg["agent"].(map[string]any)[opencodeAgent].(map[string]any)
-	perm := ag["permission"].(map[string]any)
-	if ag["mode"] != "primary" || perm["edit"] != "allow" || perm["task"] != "deny" {
-		t.Errorf("agent %v", ag)
+	ag := cfg["agents"].(map[string]any)[opencodeAgent].(map[string]any)
+	if ag["mode"] != "primary" {
+		t.Fatalf("agent %v", ag)
 	}
-	bash := perm["bash"].(map[string]any)
-	want := map[string]any{"*": "deny", "git status *": "allow", "go test *": "allow"}
-	if len(bash) != len(want) {
-		t.Errorf("bash %v, want %v", bash, want)
+	var rules []opencodeRule
+	data, _ := json.Marshal(ag["permissions"])
+	if err := json.Unmarshal(data, &rules); err != nil {
+		t.Fatal(err)
 	}
-	for k, v := range want {
-		if bash[k] != v {
-			t.Errorf("bash[%q] = %v, want %v", k, bash[k], v)
-		}
+	want := []opencodeRule{{"shell", "*", "deny"}, {"shell", "git status *", "allow"}, {"shell", "go test *", "allow"}, {"edit", "*", "allow"}, {"subagent", "*", "deny"}}
+	if !slices.Equal(rules, want) {
+		t.Fatalf("rules %+v want %+v", rules, want)
 	}
-	if !strings.Contains(raw, `"bash":{"*":"deny","git status *":"allow","go test *":"allow"}`) {
-		t.Errorf("bash rules not in order: %s", raw)
+	if _, old := ag["permission"]; old {
+		t.Fatal("legacy permission survived")
 	}
-
-	// No edit rule: edits are refused; subagents stay off on every turn.
-	cfg = runConfig(t, TurnEnv(h, Turn{}, env))
-	perm = cfg["agent"].(map[string]any)[opencodeAgent].(map[string]any)["permission"].(map[string]any)
-	if perm["edit"] != "deny" || perm["task"] != "deny" {
-		t.Errorf("permission %v", perm)
+	if _, old := cfg["provider"]; old {
+		t.Fatal("legacy provider survived")
 	}
-	// A command starting with a character that sorts before "*" still comes
-	// after it.
-	b, _ := json.Marshal(orderedRules{"*": "deny", "!x *": "allow", "a *": "allow"})
-	if string(b) != `{"*":"deny","!x *":"allow","a *":"allow"}` {
-		t.Errorf("ordered %s", b)
+	if _, old := cfg["agent"]; old {
+		t.Fatal("legacy agent survived")
 	}
 }
 
-// "*" in allow means every command: bash's catch-all flips from deny to allow,
-// so OpenCode runs any command (the gateway still gates forbid and ask).
 func TestOpencodeAllowEveryCommand(t *testing.T) {
-	perm := opencodePermission(Turn{Allow: []string{"*", "git status"}})
-	bash := perm["bash"].(orderedRules)
-	if bash["*"] != "allow" {
-		t.Errorf(`bash["*"] = %v, want allow (every command): %v`, bash["*"], bash)
+	rules := opencodePermission(Turn{Allow: []string{"*", "git status"}})
+	if rules[0] != (opencodeRule{"shell", "*", "allow"}) {
+		t.Fatalf("rules %+v", rules)
+	}
+}
+
+func TestOpencodeNativeMCP(t *testing.T) {
+	h, _ := Get("opencode")
+	env, _ := h.WireOpenRouter(OpenRouterWire{Base: "http://b/openrouter", KeyEnv: "K_KEY", Model: "m"})
+	cfg := runConfig(t, TurnEnv(h, Turn{Tools: "http://127.0.0.1:7/api/v0/mcp"}, env))
+	server := cfg["mcp"].(map[string]any)["servers"].(map[string]any)[ToolServer].(map[string]any)
+	if server["type"] != "remote" || server["url"] != "http://127.0.0.1:7/api/v0/mcp" || server["codemode"] != false || server["oauth"] != false || server["protocol"] != "legacy" || server["headers"].(map[string]any)["Authorization"] != "Bearer {env:AGENTBUS_TOKEN}" {
+		t.Fatalf("server %v", server)
+	}
+	cfg = runConfig(t, TurnEnv(h, Turn{}, env))
+	if _, ok := cfg["mcp"]; ok {
+		t.Fatal("MCP configured without Tools")
 	}
 }
 
@@ -237,7 +238,7 @@ func TestOpencodeContext(t *testing.T) {
 	if h.OwnInstructions(nil, "/f") == "" {
 		t.Error("a hint would be given")
 	}
-	if h.Info().ToolServer || h.Info().Replay != FormatChatCompletions || !h.Info().ReplayOnOpenRouter ||
+	if !h.Info().ToolServer || h.Info().Replay != FormatChatCompletions || !h.Info().ReplayOnOpenRouter ||
 		harnessOffers(h, Subscription) || harnessOffers(h, API) || !harnessOffers(h, OpenRouter) {
 		t.Errorf("info %+v", h.Info())
 	}
@@ -254,10 +255,10 @@ func TestOpencodePermissionInTheWall(t *testing.T) {
 		turn Turn
 		want string
 	}{
-		{Turn{InWall: true, NoChecks: true}, `{"*":"allow","task":"deny"}`},
-		{Turn{InWall: true, NoChecks: true, Allow: []string{"git status"}, Writes: Writes{Edit: []string{"/x"}}}, `{"*":"allow","task":"deny"}`},
-		{Turn{InWall: true, Allow: []string{"*"}}, `{"bash":{"*":"allow"},"edit":"deny","task":"deny"}`},
-		{Turn{Allow: []string{"*"}}, `{"bash":{"*":"allow"},"edit":"deny","task":"deny"}`},
+		{Turn{InWall: true, NoChecks: true}, `[{"action":"*","resource":"*","effect":"allow"},{"action":"subagent","resource":"*","effect":"deny"}]`},
+		{Turn{InWall: true, NoChecks: true, Allow: []string{"git status"}, Writes: Writes{Edit: []string{"/x"}}}, `[{"action":"*","resource":"*","effect":"allow"},{"action":"subagent","resource":"*","effect":"deny"}]`},
+		{Turn{InWall: true, Allow: []string{"*"}}, `[{"action":"shell","resource":"*","effect":"allow"},{"action":"edit","resource":"*","effect":"deny"},{"action":"subagent","resource":"*","effect":"deny"}]`},
+		{Turn{Allow: []string{"*"}}, `[{"action":"shell","resource":"*","effect":"allow"},{"action":"edit","resource":"*","effect":"deny"},{"action":"subagent","resource":"*","effect":"deny"}]`},
 	} {
 		b, err := json.Marshal(opencodePermission(c.turn))
 		if err != nil || string(b) != c.want {

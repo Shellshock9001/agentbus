@@ -644,19 +644,19 @@ func fakeCodexCall(b string) {
 // names as the bearer.
 func fakeOpencodeCall(b string) {
 	var cfg struct {
-		Provider map[string]struct {
-			Options struct {
+		Providers map[string]struct {
+			Settings struct {
 				BaseURL string `json:"baseURL"`
 				APIKey  string `json:"apiKey"`
-			} `json:"options"`
-		} `json:"provider"`
+			} `json:"settings"`
+		} `json:"providers"`
 	}
 	json.Unmarshal([]byte(os.Getenv("OPENCODE_CONFIG_CONTENT")), &cfg)
-	for _, p := range cfg.Provider {
-		req, _ := http.NewRequest("POST", p.Options.BaseURL+"/chat/completions", strings.NewReader(b))
+	for _, p := range cfg.Providers {
+		req, _ := http.NewRequest("POST", p.Settings.BaseURL+"/chat/completions", strings.NewReader(b))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("User-Agent", "opencode/1.19.6 ai-sdk/provider-utils/4.0.23 runtime/bun/1.4.4")
-		if name, ok := strings.CutPrefix(p.Options.APIKey, "{env:"); ok {
+		req.Header.Set("User-Agent", "opencode/2.4.5 ai-sdk/provider-utils/4.0.23 runtime/bun/1.4.4")
+		if name, ok := strings.CutPrefix(p.Settings.APIKey, "{env:"); ok {
 			req.Header.Set("Authorization", "Bearer "+os.Getenv(strings.TrimSuffix(name, "}")))
 		}
 		if resp, err := http.DefaultClient.Do(req); err == nil {

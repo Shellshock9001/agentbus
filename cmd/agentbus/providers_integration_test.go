@@ -146,20 +146,20 @@ func TestUpProviderKeyOnRecordedCalls(t *testing.T) {
 			// service's path for the provider, reading the placeholder's
 			// variable, on the agent's model.
 			var cfg struct {
-				Provider map[string]struct {
-					Options struct{ BaseURL, APIKey string }
+				Providers map[string]struct {
+					Settings struct{ BaseURL, APIKey string }
 				}
 				Model string
 			}
 			if err := json.Unmarshal([]byte(env["OPENCODE_CONFIG_CONTENT"]), &cfg); err != nil {
 				t.Fatalf("the run's config: %v", err)
 			}
-			p := cfg.Provider["agentbus_"+tc.provider]
-			if cfg.Model != "agentbus_"+tc.provider+"/"+tc.model || p.Options.APIKey != "{env:"+providerKeyEnv+"}" ||
-				!strings.HasSuffix(p.Options.BaseURL, "/s/"+session+"/t/"+turn+"/p/"+tc.provider+"/v1") {
+			p := cfg.Providers["agentbus_"+tc.provider]
+			if cfg.Model != "agentbus_"+tc.provider+"/"+tc.model || p.Settings.APIKey != "{env:"+providerKeyEnv+"}" ||
+				!strings.HasSuffix(p.Settings.BaseURL, "/s/"+session+"/t/"+turn+"/p/"+tc.provider+"/v1") {
 				t.Fatalf("the run's config: %s", env["OPENCODE_CONFIG_CONTENT"])
 			}
-			req, _ := http.NewRequest("POST", p.Options.BaseURL+"/chat/completions",
+			req, _ := http.NewRequest("POST", p.Settings.BaseURL+"/chat/completions",
 				strings.NewReader(`{"model":"`+tc.model+`","messages":[{"role":"user","content":"hi"}]}`))
 			req.Header.Set("Authorization", "Bearer "+placeholder)
 			req.Header.Set("Content-Type", "application/json")

@@ -7,18 +7,15 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 )
 
 // opencode is OpenCode (opencode-ai), a command-line agent that works with
 // many model providers.
 //
-// Everything here was read in OpenCode's source at v1.19.6
-// (github.com/anomalyco/opencode, packages/opencode/src) and checked live with
-// opencode-ai 1.19.6 on 2026-11-21, unless it says otherwise. A turn needs
-// opencode 2 or later: Args passes --standalone, which 1.x does not take;
-// run and its PWD were checked live with opencode 2.1.1 on 2026-11-24.
+// The adapter targets OpenCode 2. Its provider, agent, permission and MCP
+// configuration uses the native schema, not the V1 normalization layer.
+// See https://opencode.ai/docs/config/ and /docs/migrate-v1/.
 type opencode struct{}
 
 func (opencode) Info() Info {
@@ -33,7 +30,7 @@ func (opencode) Info() Info {
 		// No offline sign-in status: OpenCode signs in per model provider,
 		// and only its OpenRouter access is offered here, which needs none.
 		StatusArgs: nil,
-		// Its own subagents (its task tool) are off on every turn, in every
+		// Its own subagents are off on every turn, in every
 		// mode (his call, 2026-12-02; opencodePermission).
 		AlwaysOff: []Off{{Name: "subagents", Kept: true, Note: "OpenCode's own subagents are off, in every mode."}},
 		// The run's config is OPENCODE_CONFIG_CONTENT (WireOpenRouter): one
@@ -60,7 +57,8 @@ func (opencode) Info() Info {
 		// xdg-basedir); a session's home unsets the XDG variables, so both
 		// fall back under its HOME. No variable of its own moves the config
 		// folder (OPENCODE_CONFIG_DIR adds one; it does not replace it).
-		ConfigDir: ".config/opencode",
+		ConfigDir:  ".config/opencode",
+		ToolServer: true,
 	}
 }
 
@@ -105,28 +103,23 @@ func (opencode) WireOpenRouter(w OpenRouterWire) (env, args []string) {
 		id, label = "agentbus_"+w.Provider, w.Label
 	}
 	cfg := map[string]any{
-		"provider": map[string]any{id: map[string]any{
-			"npm":     "@ai-sdk/openai-compatible",
-			"name":    label,
-			"options": map[string]any{"baseURL": w.Base + "/v1", "apiKey": "{env:" + w.KeyEnv + "}"},
-			"models":  map[string]any{w.Model: map[string]any{}},
+		"providers": map[string]any{id: map[string]any{
+			"package":  "aisdk:@ai-sdk/openai-compatible",
+			"name":     label,
+			"settings": map[string]any{"baseURL": w.Base + "/v1", "apiKey": "{env:" + w.KeyEnv + "}"},
+			"models":   map[string]any{w.Model: map[string]any{}},
 		}},
-		"model":      id + "/" + w.Model,
-		"agent":      map[string]any{"title": map[string]any{"disable": true}},
-		"share":      "disabled",
-		"autoupdate": false,
+		"model":  id + "/" + w.Model,
+		"agents": map[string]any{"title": map[string]any{"disabled": true}},
+		"share":  "disabled",
+		"update": "disable",
 	}
 	b, _ := json.Marshal(cfg)
 	return []string{opencodeConfigEnv + "=" + string(b)}, nil
 }
 
-// TurnEnv adds the turn's agent to the run's config (WireOpenRouter's
-// OPENCODE_CONFIG_CONTENT, read back from env): its permission rules, which
-// OpenCode applies after the person's own (agent/agent.ts merges an agent's
-// permission last, and the last rule that matches wins), so the person's
-// config cannot widen them. "*" deny under bash refuses every command no
-// allow rule names; the default ask would be refused too, since opencode run
-// refuses whatever asks (cli/cmd/run.ts, permission.asked).
+// TurnEnv completes the provider configuration with the turn's native V2
+// agent permissions and its scoped MCP server, if enabled by AgentBus.
 func (opencode) TurnEnv(t Turn, env []string) []string {
 	cfg := map[string]any{}
 	if v := envValue(env, opencodeConfigEnv); v != "" {
@@ -134,99 +127,69 @@ func (opencode) TurnEnv(t Turn, env []string) []string {
 			cfg = map[string]any{}
 		}
 	}
-	agents, _ := cfg["agent"].(map[string]any)
+	agents, _ := cfg["agents"].(map[string]any)
 	if agents == nil {
 		agents = map[string]any{}
 	}
-	agents[opencodeAgent] = map[string]any{"mode": "primary", "permission": opencodePermission(t)}
-	cfg["agent"] = agents
+	agents[opencodeAgent] = map[string]any{"mode": "primary", "permissions": opencodePermission(t)}
+	cfg["agents"] = agents
+	if t.Tools != "" {
+		// OpenCode 2 uses Streamable HTTP MCP servers under mcp.servers.
+		// Expose AgentBus apps as native tools (not a generated API call).
+		// The token is substituted inside OpenCode from the turn environment.
+		mcp, _ := cfg["mcp"].(map[string]any)
+		if mcp == nil {
+			mcp = map[string]any{}
+		}
+		servers, _ := mcp["servers"].(map[string]any)
+		if servers == nil {
+			servers = map[string]any{}
+		}
+		servers[ToolServer] = map[string]any{
+			"type": "remote", "url": t.Tools, "oauth": false, "codemode": false,
+			"protocol": "legacy", "headers": map[string]string{"Authorization": "Bearer {env:AGENTBUS_TOKEN}"},
+		}
+		mcp["servers"] = servers
+		cfg["mcp"] = mcp
+	}
 	b, _ := json.Marshal(cfg)
 	return []string{opencodeConfigEnv + "=" + string(b)}
 }
 
-// opencodePermission is the permission of a turn's agent, in OpenCode's
-// config shape.
-//
-//   - bash: "*" deny, then "<command> *" allow for each command of allow. A
-//     pattern ending " *" also matches the command with no arguments
-//     (util/wildcard.ts). OpenCode splits a command line into its simple
-//     commands and asks for each (tool/shell.ts), so every one of them must
-//     be allowed. A rule with a wildcard or a config substitution in it is
-//     left out (ruleSafe).
-//   - edit: allow with an edit rule (Writes.Edit), else deny. It covers
-//     OpenCode's write, edit and apply_patch tools. Outside its folder
-//     OpenCode asks (external_directory), which opencode run refuses.
-//   - task: deny, on every turn: its own subagents are off in every mode
-//     (Info.AlwaysOff).
-//   - With its checks off (Turn.NoChecks, a Copy turn): every action
-//     allow, and task as above. A Sandbox turn is mapped as above.
-func opencodePermission(t Turn) orderedRules {
-	// Copy has no permission rules (his call, 2026-11-28): in the wall the
-	// whole map is allow, so no tool asks, which opencode run would refuse
-	// (a read of a .env file, a folder outside the copy, a rule of the
-	// person's own config for another tool). "*" as a key is every action,
-	// as the string form "allow" is (config/normalize.ts, migratePermissions:
-	// both become the rule action "*", resource "*"), and an agent's rules
-	// come last, where the last match wins. Read in opencode's source at
-	// 54b4698 (2026-11-17), for opencode 2.1.1, 2026-11-28: re-check live.
-	// Subagents stay off: "task" comes after.
+// OpenCode 2 consumes ordered permission rules directly. AgentBus owns
+// delegation, so the harness's independent subagent runner remains disabled.
+// Preserve the existing Copy/Sandbox policy without a legacy rule serializer.
+type opencodeRule struct {
+	Action   string `json:"action"`
+	Resource string `json:"resource"`
+	Effect   string `json:"effect"`
+}
+
+func opencodePermission(t Turn) []opencodeRule {
 	if t.NoChecks {
-		return orderedRules{"*": "allow", "task": "deny"}
+		return []opencodeRule{{"*", "*", "allow"}, {"subagent", "*", "deny"}}
 	}
-	bash := map[string]any{"*": "deny"}
-	for _, c := range t.Allow {
-		c = strings.TrimSpace(c)
-		if c == "*" {
-			bash["*"] = "allow" // every command; the gateway still gates forbid and ask
+	shell := "deny"
+	var allows []opencodeRule
+	seen := map[string]bool{}
+	for _, command := range t.Allow {
+		command = strings.TrimSpace(command)
+		if command == "*" {
+			shell = "allow"
 			continue
 		}
-		if c == "" || strings.HasPrefix(c, "tool:") || strings.HasPrefix(c, "api:") || !ruleSafe(c) {
+		if command == "" || strings.HasPrefix(command, "tool:") || strings.HasPrefix(command, "api:") || !ruleSafe(command) || seen[command] {
 			continue
 		}
-		bash[c+" *"] = "allow"
+		seen[command] = true
+		allows = append(allows, opencodeRule{"shell", command + " *", "allow"})
 	}
+	rules := append([]opencodeRule{{"shell", "*", shell}}, allows...)
 	edit := "deny"
 	if len(t.Writes.Edit) > 0 {
 		edit = "allow"
 	}
-	return orderedRules{"bash": orderedRules(bash), "edit": edit, "task": "deny"}
-}
-
-// orderedRules keeps "*" first when the rules are encoded: OpenCode reads a
-// permission's patterns in the order its JSON names them, and the last that
-// matches wins, so the catch-all must come before the allows. encoding/json
-// sorts a map's keys, and "*" sorts before any letter, but not before every
-// character a command may start with, so the order is made explicit.
-type orderedRules map[string]any
-
-func (r orderedRules) MarshalJSON() ([]byte, error) {
-	var b strings.Builder
-	b.WriteString("{")
-	write := func(k string, v any) {
-		if b.Len() > 1 {
-			b.WriteString(",")
-		}
-		kb, _ := json.Marshal(k)
-		vb, _ := json.Marshal(v)
-		b.Write(kb)
-		b.WriteString(":")
-		b.Write(vb)
-	}
-	if v, ok := r["*"]; ok {
-		write("*", v)
-	}
-	keys := make([]string, 0, len(r))
-	for k := range r {
-		if k != "*" {
-			keys = append(keys, k)
-		}
-	}
-	slices.Sort(keys)
-	for _, k := range keys {
-		write(k, r[k])
-	}
-	b.WriteString("}")
-	return []byte(b.String()), nil
+	return append(rules, opencodeRule{"edit", "*", edit}, opencodeRule{"subagent", "*", "deny"})
 }
 
 // Refuse: the gateway's guard does not read the Chat Completions format, so
@@ -289,14 +252,13 @@ func gitAbove(dir string) bool {
 	}
 }
 
-// OwnInstructions: OpenCode has no flag or setting that adds to its system
-// prompt for one run: an agent's prompt replaces OpenCode's own, and its
-// instructions setting takes files. What it reads by itself is the AGENTS.md
-// of its folder (Native). A turn's hint is left out.
+// OpenCode's system setting replaces its own agent prompt rather than
+// appending a hint. Keep its native coding instructions and project
+// AGENTS.md; AgentBus MCP provides the delegation instructions.
 func (opencode) OwnInstructions([]string, string) string { return "opencode_no_instruction_flag" }
 
-// OwnTools is never asked: OpenCode takes no tool server yet
-// (Info.ToolServer).
+// OwnTools: the turn config owns its named AgentBus server; other servers
+// are left to OpenCode's normal config merge.
 func (opencode) OwnTools([]string, string) string { return "" }
 
 // Native: OpenCode reads the first of AGENTS.md, CLAUDE.md and CONTEXT.md it

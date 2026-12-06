@@ -30,7 +30,7 @@ and `failed.error` says why).
 ## Calling the API from a turn
 
 A claude or codex turn may have the apps as tools of its own (when `[agent_api] tools = true`),
-from the MCP server `agentbus` at `POST /api/v0/mcp`: `ask_agent`, `review_turn`, `run_command`, and any other app. Each does what
+from the MCP server `agentbus` at `POST /api/v0/mcp`: `ask_agent`, `explore_agent`, `review_turn`, `run_command`, and any other app. Each does what
 its route below does, with your turn's token. Reading the record (turns, diffs, sessions, saved
 agents), applying and stopping a turn are the API's own routes, reached with
 `agentbus-api` (below), not tools.
@@ -72,7 +72,7 @@ A turn that fails because the model's vendor could not be reached is continued i
 when it can be (origin `retry`), up to a limit, and you hear once: the result when it is done, or a
 line saying the tries stopped.
 
-`ask_agent` and `review_turn` set this up for you. Without them it is three calls: open a session
+`ask_agent` and `review_turn` set this up for you. Use `explore_agent` for independent investigations or experiments in a separate Copy or Sandbox workspace, so other work can proceed at the same time. Its changes are recorded, never applied to the original folder. Without the tool, first create a workspace using `POST /api/v0/workspaces` with `{"from":{},"sandbox":true}`, then name it when opening the session. Use `ask_agent` when agents must share edits. The general delivery path is three calls: open a session
 (`POST /api/v0/sessions`), register an on over it (`POST /api/v0/ons`), then start the turn there.
 Register the on first, so no result is missed. The on stays: a review that session asks for later
 comes back to you too.

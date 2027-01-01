@@ -147,6 +147,15 @@ version found or the version of a label will do, whichever is in the range. So
 a tool that updates itself is not held to an old label, and a wrong label fails
 only when the turn uses the tool. AgentBus installs nothing.
 
+`GET /api/v0/runners` gives each machine a stable `id` (also `machine`): it keeps it when signing in
+again with the same runner data folder. `key_id`, when shown, records the key that let it in, not the
+agent's key its turns act with. It is absent for older machines or when your key may not read it.
+
+`online` means the runner asked control for work in the last minute, not that its harness report is
+fresh. `reported_at` says when control last heard its report still stands. Before the first report, an
+empty harness list means the runner is still checking, not signed out; stale logins read unknown even
+while online.
+
 When you ask for a turn that no machine can run, it is refused at once, and the
 answer says what is missing and how to get it. When a machine has it but is
 offline, the turn waits, and its `wait_why` says so. It also waits when the
